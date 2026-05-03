@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Default to least-privilege; jobs that need more must opt in explicitly.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  baseline:
+    name: Baseline checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run baseline checks
+        run: ./scripts/check.sh
+
+      - name: Hello world
+        run: ./scripts/hello.sh
+
+  # ---------------------------------------------------------------------------
+  # Stack-specific jobs are intentionally commented out until a project picks
+  # its language. Uncomment and adapt the relevant block when wiring the stack.
+  # See README.md#choosing-a-stack.
+  # ---------------------------------------------------------------------------
+
+  # node:
+  #   name: Node (lint, format, test)
+  #   runs-on: ubuntu-latest
+  #   timeout-minutes: 10
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: pnpm/action-setup@v4
+  #       with: { version: 9 }
+  #     - uses: actions/setup-node@v4
+  #       with: { node-version: 20, cache: pnpm }
+  #     - run: pnpm install --frozen-lockfile
+  #     - run: pnpm lint
+  #     - run: pnpm format:check
+  #     - run: pnpm test
+
+  # python:
+  #   name: Python (lint, format, test)
+  #   runs-on: ubuntu-latest
+  #   timeout-minutes: 10
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: astral-sh/setup-uv@v3
+  #     - run: uv sync
+  #     - run: uv run ruff check .
+  #     - run: uv run ruff format --check .
+  #     - run: uv run pytest
+
+  # solidity:
+  #   name: Solidity (fmt, test)
+  #   runs-on: ubuntu-latest
+  #   timeout-minutes: 10
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: foundry-rs/foundry-toolchain@v1
+  #     - run: forge fmt --check
+  #     - run: forge test -vvv
